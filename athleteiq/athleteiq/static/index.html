@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AthleteIQ — Injury Risk Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner container">
+      <div class="logo">Athlete<span>IQ</span></div>
+      <span class="badge badge-green">ML-Powered</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Logistic Regression · 16 Features · Injury Classification</div>
+      <h1>Predict Athlete<br/><em>Injury Risk</em></h1>
+      <p>Enter athlete training and recovery data to get an instant ML-powered injury risk assessment with actionable insights.</p>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="container">
+    <div class="layout">
+
+      <!-- FORM PANEL -->
+      <div class="panel form-panel">
+
+        <!-- STEP INDICATOR -->
+        <div class="steps">
+          <div class="step active" id="step-dot-1"><span>1</span> Profile</div>
+          <div class="step-line"></div>
+          <div class="step" id="step-dot-2"><span>2</span> Training</div>
+          <div class="step-line"></div>
+          <div class="step" id="step-dot-3"><span>3</span> Scores</div>
+        </div>
+
+        <form id="athlete-form">
+
+          <!-- STEP 1: PROFILE -->
+          <div class="form-step" id="step-1">
+            <div class="section-label">Athlete Profile</div>
+
+            <div class="grid grid-3">
+              <div class="field">
+                <label>Age</label>
+                <input type="number" name="Age" min="14" max="45" value="22" required />
+              </div>
+              <div class="field">
+                <label>Height (cm)</label>
+                <input type="number" name="Height_cm" min="150" max="230" value="185" required />
+              </div>
+              <div class="field">
+                <label>Weight (kg)</label>
+                <input type="number" name="Weight_kg" min="40" max="150" value="80" required />
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="field">
+                <label>Gender</label>
+                <select name="Gender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Position</label>
+                <select name="Position">
+                  <option value="Guard">Guard</option>
+                  <option value="Forward">Forward</option>
+                  <option value="Other">Other / Center</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <div></div>
+              <button type="button" class="btn btn-primary" onclick="goStep(2)">Next: Training Data →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: TRAINING -->
+          <div class="form-step hidden" id="step-2">
+            <div class="section-label">Training & Load</div>
+
+            <div class="field slider-field">
+              <div class="slider-header">
+                <label>Training Intensity</label>
+                <span class="val" id="val-Training_Intensity">7</span>
+              </div>
+              <input type="range" name="Training_Intensity" min="1" max="10" step="1" value="7"
+                oninput="document.getElementById('val-Training_Intensity').textContent=this.value" />
+              <div class="slider-labels"><span>Easy</span><span>Max Effort</span></div>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="field">
+                <label>Training Hours / Week</label>
+                <input type="number" name="Training_Hours_Per_Week" min="0" max="40" step="0.5" value="18" required />
+              </div>
+              <div class="field">
+                <label>Matches / Week</label>
+                <input type="number" name="Match_Count_Per_Week" min="0" max="14" step="0.5" value="3" required />
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              <div class="field">
+                <label>Recovery Days / Week</label>
+                <input type="number" name="Recovery_Days_Per_Week" min="0" max="7" step="0.5" value="2" required />
+              </div>
+              <div class="field">
+                <label>Rest Between Events (days)</label>
+                <input type="number" name="Rest_Between_Events_Days" min="0" max="14" step="0.5" value="1" required />
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+              <button type="button" class="btn btn-primary" onclick="goStep(3)">Next: Risk Scores →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: SCORES -->
+          <div class="form-step hidden" id="step-3">
+            <div class="section-label">Performance & Risk Scores <span class="section-note">(1 = Low, 10 = High)</span></div>
+
+            <div class="scores-grid">
+              <div class="field slider-field">
+                <div class="slider-header">
+                  <label>Fatigue Score</label>
+                  <span class="val danger" id="val-Fatigue_Score">7</span>
+                </div>
+                <input type="range" name="Fatigue_Score" min="1" max="10" step="1" value="7"
+                  oninput="document.getElementById('val-Fatigue_Score').textContent=this.value; updateSliderColor(this,'danger')" />
+              </div>
+
+              <div class="field slider-field">
+                <div class="slider-header">
+                  <label>Performance Score</label>
+                  <span class="val accent" id="val-Performance_Score">6</span>
+                </div>
+                <input type="range" name="Performance_Score" min="1" max="10" step="1" value="6"
+                  oninput="document.getElementById('val-Performance_Score').textContent=this.value" />
+              </div>
+
+              <div class="field slider-field">
+                <div class="slider-header">
+                  <label>Team Contribution Score</label>
+                  <span class="val accent" id="val-Team_Contribution_Score">7</span>
+                </div>
+                <input type="range" name="Team_Contribution_Score" min="1" max="10" step="1" value="7"
+                  oninput="document.getElementById('val-Team_Contribution_Score').textContent=this.value" />
+              </div>
+
+              <div class="field slider-field">
+                <div class="slider-header">
+                  <label>Load Balance Score</label>
+                  <span class="val amber" id="val-Load_Balance_Score">4</span>
+                </div>
+                <input type="range" name="Load_Balance_Score" min="1" max="10" step="1" value="4"
+                  oninput="document.getElementById('val-Load_Balance_Score').textContent=this.value" />
+              </div>
+
+              <div class="field slider-field">
+                <div class="slider-header">
+                  <label>ACL Risk Score</label>
+                  <span class="val danger" id="val-ACL_Risk_Score">5</span>
+                </div>
+                <input type="range" name="ACL_Risk_Score" min="1" max="10" step="1" value="5"
+                  oninput="document.getElementById('val-ACL_Risk_Score').textContent=this.value" />
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+              <button type="submit" class="btn btn-primary btn-predict" id="predict-btn">
+                <span id="btn-text">Analyze Injury Risk</span>
+                <div class="spinner hidden" id="spinner"></div>
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- RESULT PANEL -->
+      <div class="panel result-panel" id="result-panel">
+        <div class="result-empty" id="result-empty">
+          <div class="empty-icon">⚡</div>
+          <p>Fill in the athlete data and click <strong>Analyze</strong> to see the injury risk prediction.</p>
+        </div>
+
+        <div class="result-content hidden" id="result-content">
+          <!-- Risk Gauge -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00e5a0"/>
+                  <stop offset="50%" stop-color="#ffb347"/>
+                  <stop offset="100%" stop-color="#ff5757"/>
+                </linearGradient>
+              </defs>
+              <!-- Track -->
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1e2329" stroke-width="14" stroke-linecap="round"/>
+              <!-- Fill -->
+              <path id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+              <!-- Needle -->
+              <line id="gauge-needle" x1="100" y1="100" x2="100" y2="28" stroke="#fff" stroke-width="2.5" stroke-linecap="round" transform="rotate(0, 100, 100)"/>
+              <circle cx="100" cy="100" r="5" fill="#fff"/>
+            </svg>
+            <div class="gauge-pct" id="gauge-pct">—</div>
+            <div class="gauge-label" id="gauge-label">Risk Score</div>
+          </div>
+
+          <!-- Risk Badge -->
+          <div class="risk-badge-wrap">
+            <div class="risk-badge" id="risk-badge">—</div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Prediction</div>
+              <div class="stat-value" id="stat-pred">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Confidence</div>
+              <div class="stat-value" id="stat-conf">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Risk Level</div>
+              <div class="stat-value" id="stat-level">—</div>
+            </div>
+          </div>
+
+          <!-- Key Factors -->
+          <div class="factors-section">
+            <div class="section-label">Top Contributing Factors</div>
+            <div id="factors-list"></div>
+          </div>
+
+          <!-- Advice -->
+          <div class="advice-box" id="advice-box">
+            <div class="advice-icon">💡</div>
+            <p id="advice-text"></p>
+          </div>
+
+          <!-- Retry -->
+          <button class="btn btn-ghost btn-full" onclick="resetForm()">← Analyze Another Athlete</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <p>AthleteIQ · Built for UTD Biotech Club · Logistic Regression on collegiate athletics data · Not for clinical use</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
