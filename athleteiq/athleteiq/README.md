@@ -1,4 +1,4 @@
-# AthleteIQ — Injury Risk Predictor
+# AthleteIQ: Injury Risk Predictor
 
 A full-stack web app that predicts athlete injury risk using a trained Logistic Regression model.
 
@@ -35,54 +35,79 @@ Send athlete data, get injury risk prediction.
 **Request body:**
 ```json
 {
-  "Age": 22,
-  "Height_cm": 185,
-  "Weight_kg": 80,
-  "Training_Intensity": 7,
-  "Training_Hours_Per_Week": 18,
+  "Age": 21,
+  "Height_cm": 181,
+  "Weight_kg": 77,
+  "Training_Intensity": 5,
+  "Training_Hours_Per_Week": 11,
   "Recovery_Days_Per_Week": 2,
-  "Match_Count_Per_Week": 3,
-  "Rest_Between_Events_Days": 1,
-  "Fatigue_Score": 7,
-  "Performance_Score": 6,
-  "Team_Contribution_Score": 7,
-  "Load_Balance_Score": 4,
-  "ACL_Risk_Score": 5,
-  "Gender": "Male",
-  "Position": "Guard"
+  "Match_Count_Per_Week": 2,
+  "Rest_Between_Events_Days": 2,
+  "Fatigue_Score": 6,
+  "Performance_Score": 74,
+  "Team_Contribution_Score": 73,
+  "Load_Balance_Score": 88,
+  "ACL_Risk_Score": 60,
+  "Gender": "Female",
+  "Position": "Other"
 }
 ```
 
 **Response:**
 ```json
 {
-  "risk_level": "High",
-  "risk_pct": 85.3,
-  "color": "red",
-  "advice": "...",
-  "top_factors": [...],
-  "prediction": 1
+  "risk_level": "Moderate",
+  "risk_pct": 42.5,
+  "color": "amber",
+  "advice": "Some risk indicators elevated. Consider adding 1 extra recovery day, reducing match load, and reviewing fatigue and ACL scores.",
+  "top_factors": [
+    {
+      "feature": "ACL Risk Score",
+      "contribution": 0.269,
+      "direction": "risk"
+    },
+    "..."
+  ],
+  "prediction": 0
 }
 ```
 
 ### GET `/health`
 Health check endpoint.
 
-## Model Features
-| Feature | Description |
+## Model features
+
+The app accepts only the ranges found in the training data. Values outside them get an error, because the model has never seen them.
+
+| Feature | Accepted range |
 |---|---|
-| Age | Athlete age |
-| Height_cm | Height in centimeters |
-| Weight_kg | Weight in kilograms |
-| Training_Intensity | Scale 1–10 |
-| Training_Hours_Per_Week | Weekly training hours |
-| Recovery_Days_Per_Week | Days dedicated to recovery |
-| Match_Count_Per_Week | Games/matches per week |
-| Rest_Between_Events_Days | Rest days between events |
-| Fatigue_Score | Self-reported fatigue (1–10) |
-| Performance_Score | Performance rating (1–10) |
-| Team_Contribution_Score | Team contribution (1–10) |
-| Load_Balance_Score | Load balance rating (1–10) |
-| ACL_Risk_Score | ACL injury risk indicator (1–10) |
-| Gender | Male / Female (encoded) |
-| Position | Forward / Guard / Other (encoded) |
+| Age | 18 to 24 |
+| Height_cm | 160 to 200 |
+| Weight_kg | 55 to 100 |
+| Training_Intensity | 1 to 9 |
+| Training_Hours_Per_Week | 5 to 20 |
+| Recovery_Days_Per_Week | 1 to 3 |
+| Match_Count_Per_Week | 1 to 4 |
+| Rest_Between_Events_Days | 1 to 3 |
+| Fatigue_Score | 1 to 9 |
+| Performance_Score | 50 to 100 |
+| Team_Contribution_Score | 50 to 100 |
+| Load_Balance_Score | 60 to 100 (higher is safer) |
+| ACL_Risk_Score | 0 to 100 |
+| Gender | Male or Female |
+| Position | Forward, Guard or Other |
+
+## Scaling
+
+The model was trained on scaled numbers, so `main.py` scales each input the same way before predicting. The averages and deviations come from the course notebook.
+
+## What the score means
+
+The model gives injured athletes extra weight in training because only 7% of the 200 athletes were injured. Use the score as a rough way to compare athletes. It is not the chance that someone gets hurt.
+
+## Tests
+
+```bash
+pip install pytest httpx
+pytest
+```

@@ -2,11 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import joblib
 import numpy as np
-import warnings
-warnings.filterwarnings("ignore")
 
 app = FastAPI(title="AthleteIQ Injury Risk API")
 
@@ -27,20 +25,49 @@ FEATURES = [
     "Gender_Male", "Position_Forward", "Position_Guard"
 ]
 
+# The model was trained on scaled numbers (Week 2's StandardScaler), but only the
+# model was saved, not the scaler. These are the scaler's mean and standard deviation
+# for each number, taken from df.describe() in the notebook. describe() divides by
+# n - 1 and StandardScaler by n, so the deviations are adjusted for the 200 athletes.
+N_ATHLETES = 200
+SCALING = {
+    "Age": (21.17, 2.002787),
+    "Height_cm": (180.805, 11.529598),
+    "Weight_kg": (77.475, 12.440789),
+    "Training_Intensity": (5.105, 2.49904),
+    "Training_Hours_Per_Week": (11.315, 4.438952),
+    "Recovery_Days_Per_Week": (1.985, 0.811212),
+    "Match_Count_Per_Week": (2.385, 1.154748),
+    "Rest_Between_Events_Days": (1.975, 0.817137),
+    "Fatigue_Score": (4.92, 2.560543),
+    "Performance_Score": (74.465, 14.636939),
+    "Team_Contribution_Score": (72.63, 14.432762),
+    "Load_Balance_Score": (93.395, 8.660485),
+    "ACL_Risk_Score": (46.47, 18.943956),
+}
+
+
+def scale(name: str, value: float) -> float:
+    mean, sample_std = SCALING[name]
+    return (value - mean) / (sample_std * ((N_ATHLETES - 1) / N_ATHLETES) ** 0.5)
+
+
+# The limits are the lowest and highest values in the training data, rounded out a
+# little. The model has never seen anything outside them, so it can't judge it.
 class AthleteInput(BaseModel):
-    Age: float
-    Height_cm: float
-    Weight_kg: float
-    Training_Intensity: float       # 1-10
-    Training_Hours_Per_Week: float
-    Recovery_Days_Per_Week: float
-    Match_Count_Per_Week: float
-    Rest_Between_Events_Days: float
-    Fatigue_Score: float            # 1-10
-    Performance_Score: float        # 1-10
-    Team_Contribution_Score: float  # 1-10
-    Load_Balance_Score: float       # 1-10
-    ACL_Risk_Score: float           # 1-10
+    Age: float = Field(ge=18, le=24)
+    Height_cm: float = Field(ge=160, le=200)
+    Weight_kg: float = Field(ge=55, le=100)
+    Training_Intensity: float = Field(ge=1, le=9)
+    Training_Hours_Per_Week: float = Field(ge=5, le=20)
+    Recovery_Days_Per_Week: float = Field(ge=1, le=3)
+    Match_Count_Per_Week: float = Field(ge=1, le=4)
+    Rest_Between_Events_Days: float = Field(ge=1, le=3)
+    Fatigue_Score: float = Field(ge=1, le=9)
+    Performance_Score: float = Field(ge=50, le=100)
+    Team_Contribution_Score: float = Field(ge=50, le=100)
+    Load_Balance_Score: float = Field(ge=60, le=100)
+    ACL_Risk_Score: float = Field(ge=0, le=100)
     Gender: str                     # "Male" or "Female"
     Position: str                   # "Forward", "Guard", or "Other"
 
@@ -50,15 +77,8 @@ def predict(athlete: AthleteInput):
     position_forward = 1 if athlete.Position == "Forward" else 0
     position_guard = 1 if athlete.Position == "Guard" else 0
 
-    X = np.array([[
-        athlete.Age, athlete.Height_cm, athlete.Weight_kg,
-        athlete.Training_Intensity, athlete.Training_Hours_Per_Week,
-        athlete.Recovery_Days_Per_Week, athlete.Match_Count_Per_Week,
-        athlete.Rest_Between_Events_Days, athlete.Fatigue_Score,
-        athlete.Performance_Score, athlete.Team_Contribution_Score,
-        athlete.Load_Balance_Score, athlete.ACL_Risk_Score,
-        gender_male, position_forward, position_guard
-    ]])
+    scaled = [scale(name, getattr(athlete, name)) for name in SCALING]
+    X = np.array([scaled + [gender_male, position_forward, position_guard]])
 
     pred = int(model.predict(X)[0])
     proba = model.predict_proba(X)[0]

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AthleteIQ — Injury Risk Predictor</title>
+  <title>AthleteIQ: Injury Risk Predictor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
@@ -55,15 +55,15 @@
             <div class="grid grid-3">
               <div class="field">
                 <label>Age</label>
-                <input type="number" name="Age" min="14" max="45" value="22" required />
+                <input type="number" name="Age" min="18" max="24" value="21" required />
               </div>
               <div class="field">
                 <label>Height (cm)</label>
-                <input type="number" name="Height_cm" min="150" max="230" value="185" required />
+                <input type="number" name="Height_cm" min="160" max="200" value="181" required />
               </div>
               <div class="field">
                 <label>Weight (kg)</label>
-                <input type="number" name="Weight_kg" min="40" max="150" value="80" required />
+                <input type="number" name="Weight_kg" min="55" max="100" value="77" required />
               </div>
             </div>
 
@@ -98,9 +98,9 @@
             <div class="field slider-field">
               <div class="slider-header">
                 <label>Training Intensity</label>
-                <span class="val" id="val-Training_Intensity">7</span>
+                <span class="val" id="val-Training_Intensity">5</span>
               </div>
-              <input type="range" name="Training_Intensity" min="1" max="10" step="1" value="7"
+              <input type="range" name="Training_Intensity" min="1" max="9" step="1" value="5"
                 oninput="document.getElementById('val-Training_Intensity').textContent=this.value" />
               <div class="slider-labels"><span>Easy</span><span>Max Effort</span></div>
             </div>
@@ -108,22 +108,22 @@
             <div class="grid grid-2">
               <div class="field">
                 <label>Training Hours / Week</label>
-                <input type="number" name="Training_Hours_Per_Week" min="0" max="40" step="0.5" value="18" required />
+                <input type="number" name="Training_Hours_Per_Week" min="5" max="20" step="0.5" value="11" required />
               </div>
               <div class="field">
                 <label>Matches / Week</label>
-                <input type="number" name="Match_Count_Per_Week" min="0" max="14" step="0.5" value="3" required />
+                <input type="number" name="Match_Count_Per_Week" min="1" max="4" step="0.5" value="2" required />
               </div>
             </div>
 
             <div class="grid grid-2">
               <div class="field">
                 <label>Recovery Days / Week</label>
-                <input type="number" name="Recovery_Days_Per_Week" min="0" max="7" step="0.5" value="2" required />
+                <input type="number" name="Recovery_Days_Per_Week" min="1" max="3" step="0.5" value="2" required />
               </div>
               <div class="field">
                 <label>Rest Between Events (days)</label>
-                <input type="number" name="Rest_Between_Events_Days" min="0" max="14" step="0.5" value="1" required />
+                <input type="number" name="Rest_Between_Events_Days" min="1" max="3" step="0.5" value="2" required />
               </div>
             </div>
 
@@ -135,51 +135,51 @@
 
           <!-- STEP 3: SCORES -->
           <div class="form-step hidden" id="step-3">
-            <div class="section-label">Performance & Risk Scores <span class="section-note">(1 = Low, 10 = High)</span></div>
+            <div class="section-label">Performance & Risk Scores <span class="section-note">(on the dataset's own scales)</span></div>
 
             <div class="scores-grid">
               <div class="field slider-field">
                 <div class="slider-header">
                   <label>Fatigue Score</label>
-                  <span class="val danger" id="val-Fatigue_Score">7</span>
+                  <span class="val danger" id="val-Fatigue_Score">5</span>
                 </div>
-                <input type="range" name="Fatigue_Score" min="1" max="10" step="1" value="7"
-                  oninput="document.getElementById('val-Fatigue_Score').textContent=this.value; updateSliderColor(this,'danger')" />
+                <input type="range" name="Fatigue_Score" min="1" max="9" step="1" value="5"
+                  oninput="document.getElementById('val-Fatigue_Score').textContent=this.value" />
               </div>
 
               <div class="field slider-field">
                 <div class="slider-header">
                   <label>Performance Score</label>
-                  <span class="val accent" id="val-Performance_Score">6</span>
+                  <span class="val accent" id="val-Performance_Score">74</span>
                 </div>
-                <input type="range" name="Performance_Score" min="1" max="10" step="1" value="6"
+                <input type="range" name="Performance_Score" min="50" max="100" step="1" value="74"
                   oninput="document.getElementById('val-Performance_Score').textContent=this.value" />
               </div>
 
               <div class="field slider-field">
                 <div class="slider-header">
                   <label>Team Contribution Score</label>
-                  <span class="val accent" id="val-Team_Contribution_Score">7</span>
+                  <span class="val accent" id="val-Team_Contribution_Score">73</span>
                 </div>
-                <input type="range" name="Team_Contribution_Score" min="1" max="10" step="1" value="7"
+                <input type="range" name="Team_Contribution_Score" min="50" max="100" step="1" value="73"
                   oninput="document.getElementById('val-Team_Contribution_Score').textContent=this.value" />
               </div>
 
               <div class="field slider-field">
                 <div class="slider-header">
                   <label>Load Balance Score</label>
-                  <span class="val amber" id="val-Load_Balance_Score">4</span>
+                  <span class="val amber" id="val-Load_Balance_Score">93</span>
                 </div>
-                <input type="range" name="Load_Balance_Score" min="1" max="10" step="1" value="4"
+                <input type="range" name="Load_Balance_Score" min="60" max="100" step="1" value="93"
                   oninput="document.getElementById('val-Load_Balance_Score').textContent=this.value" />
               </div>
 
               <div class="field slider-field">
                 <div class="slider-header">
                   <label>ACL Risk Score</label>
-                  <span class="val danger" id="val-ACL_Risk_Score">5</span>
+                  <span class="val danger" id="val-ACL_Risk_Score">46</span>
                 </div>
-                <input type="range" name="ACL_Risk_Score" min="1" max="10" step="1" value="5"
+                <input type="range" name="ACL_Risk_Score" min="0" max="100" step="1" value="46"
                   oninput="document.getElementById('val-ACL_Risk_Score').textContent=this.value" />
               </div>
             </div>
@@ -222,28 +222,28 @@
               <line id="gauge-needle" x1="100" y1="100" x2="100" y2="28" stroke="#fff" stroke-width="2.5" stroke-linecap="round" transform="rotate(0, 100, 100)"/>
               <circle cx="100" cy="100" r="5" fill="#fff"/>
             </svg>
-            <div class="gauge-pct" id="gauge-pct">—</div>
+            <div class="gauge-pct" id="gauge-pct">-</div>
             <div class="gauge-label" id="gauge-label">Risk Score</div>
           </div>
 
           <!-- Risk Badge -->
           <div class="risk-badge-wrap">
-            <div class="risk-badge" id="risk-badge">—</div>
+            <div class="risk-badge" id="risk-badge">-</div>
           </div>
 
           <!-- Stats Row -->
           <div class="stats-row">
             <div class="stat-card">
               <div class="stat-label">Prediction</div>
-              <div class="stat-value" id="stat-pred">—</div>
+              <div class="stat-value" id="stat-pred">-</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Confidence</div>
-              <div class="stat-value" id="stat-conf">—</div>
+              <div class="stat-label">Risk Score</div>
+              <div class="stat-value" id="stat-conf">-</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Risk Level</div>
-              <div class="stat-value" id="stat-level">—</div>
+              <div class="stat-value" id="stat-level">-</div>
             </div>
           </div>
 
@@ -270,7 +270,7 @@
   <!-- FOOTER -->
   <footer>
     <div class="container">
-      <p>AthleteIQ · Built for UTD Biotech Club · Logistic Regression on collegiate athletics data · Not for clinical use</p>
+      <p>AthleteIQ · Built for UTD Biotech Club · Logistic Regression on a public dataset of 200 athletes · The score ranks risk and is not a chance of injury · Not for clinical use</p>
     </div>
   </footer>
 

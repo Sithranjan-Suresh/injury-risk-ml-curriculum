@@ -1,5 +1,5 @@
 fastapi
 uvicorn[standard]
 joblib
-scikit-learn
+scikit-learn==1.6.1  # the version that saved injury_model.pkl
 numpy
