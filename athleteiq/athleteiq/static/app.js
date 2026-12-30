@@ -63,6 +63,10 @@ document.getElementById('athlete-form').addEventListener('submit', async (e) => 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
+    if (!res.ok) {
+      alert('Some values are outside the range the model was trained on. Please check them.');
+      return;
+    }
     const result = await res.json();
     displayResult(result);
   } catch (err) {
@@ -104,7 +108,7 @@ function displayResult(r) {
 
   // Gauge pct color
   const pctEl = document.getElementById('gauge-pct');
-  pctEl.textContent = pct.toFixed(1) + '%';
+  pctEl.textContent = Math.round(pct) + ' / 100';
   pctEl.style.color = r.color === 'green' ? 'var(--accent)' : r.color === 'amber' ? 'var(--amber)' : 'var(--danger)';
 
   document.getElementById('gauge-label').textContent = 'Injury Risk Score';
@@ -116,7 +120,7 @@ function displayResult(r) {
 
   // Stats
   document.getElementById('stat-pred').textContent = r.prediction === 1 ? '🔴 At Risk' : '🟢 Safe';
-  document.getElementById('stat-conf').textContent = pct.toFixed(1) + '%';
+  document.getElementById('stat-conf').textContent = Math.round(pct) + ' / 100';
   document.getElementById('stat-level').textContent = r.risk_level;
 
   // Factors

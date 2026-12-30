@@ -265,3 +265,6 @@ footer {
   border-top: 1px solid var(--border); padding: 24px 0;
   text-align: center; color: var(--muted); font-size: 12px;
 }
+
+/* Wins over any display rule, so the empty message goes away once there is a result. */
+.hidden { display: none !important; }
